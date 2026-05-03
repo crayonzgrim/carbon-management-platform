@@ -4,7 +4,7 @@ import {
   emissionFactors as seedEmissionFactors,
   posts as seedPosts
 } from '@/data/seed';
-import { delay, maybeThrowError, nextId } from '@/lib/utils';
+import { delay, maybeThrowError, nextId } from '@/lib/api-utils';
 import type { Activity, Company, EmissionFactor, Post } from '@/types/domain';
 
 // ─── In-memory store ─────────────────────────────────────────────────────────
