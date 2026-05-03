@@ -1,7 +1,9 @@
 'use client';
 
+import { Tooltip } from '@/components/ui/tooltip';
 import {
   ACTIVITY_TYPE_COLOR,
+  ACTIVITY_TYPE_DESCRIPTION,
   ACTIVITY_TYPE_LABEL,
   CHART_COLORS
 } from '@/lib/constants';
@@ -11,9 +13,8 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
+  Tooltip as RechartsTooltip,
   ResponsiveContainer,
-  Tooltip,
   XAxis,
   YAxis
 } from 'recharts';
@@ -28,7 +29,9 @@ export function EmissionTrendChart({ data }: Props) {
   if (data.length === 0) {
     return (
       <div className="bg-card border border-border rounded-lg p-5 flex items-center justify-center h-72">
-        <p className="text-sm text-muted-foreground">데이터가 없습니다</p>
+        <p className="text-sm text-muted-foreground">
+          배출량 데이터가 없습니다
+        </p>
       </div>
     );
   }
@@ -65,7 +68,7 @@ export function EmissionTrendChart({ data }: Props) {
             tickFormatter={(v: number) => `${v}t`}
             width={40}
           />
-          <Tooltip
+          <RechartsTooltip
             cursor={{ fill: 'oklch(0.965 0.003 90 / 60%)' }}
             contentStyle={{
               borderRadius: '6px',
@@ -79,14 +82,6 @@ export function EmissionTrendChart({ data }: Props) {
                 String(name ?? '')
             ]}
           />
-          <Legend
-            iconType="circle"
-            iconSize={8}
-            formatter={(value: string) =>
-              ACTIVITY_TYPE_LABEL[value as ActivityType] ?? value
-            }
-            wrapperStyle={{ fontSize: '12px', color: CHART_COLORS.axis }}
-          />
           {STACKED_TYPES.map((type) => (
             <Bar
               key={type}
@@ -97,6 +92,27 @@ export function EmissionTrendChart({ data }: Props) {
           ))}
         </BarChart>
       </ResponsiveContainer>
+      <ChartLegend />
+    </div>
+  );
+}
+
+function ChartLegend() {
+  return (
+    <div className="flex items-center justify-center gap-4 mt-1">
+      {STACKED_TYPES.map((type) => (
+        <Tooltip key={type} content={ACTIVITY_TYPE_DESCRIPTION[type]}>
+          <span className="flex items-center gap-1.5 text-xs cursor-help">
+            <span
+              className="inline-block h-2 w-2 rounded-full shrink-0"
+              style={{ backgroundColor: ACTIVITY_TYPE_COLOR[type] }}
+            />
+            <span className="text-muted-foreground underline decoration-dotted underline-offset-2">
+              {ACTIVITY_TYPE_LABEL[type]}
+            </span>
+          </span>
+        </Tooltip>
+      ))}
     </div>
   );
 }
