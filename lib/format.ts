@@ -1,25 +1,20 @@
 // ─── Emission Unit Formatting ─────────────────────────────────────────────────
-// 가정: Dashboard 기준 단위는 tCO2e. 1t 미만은 kgCO2e로 자동 변환
+// 내부 집계값은 tCO2e지만, 화면에는 Excel 배출계수 기준인 kgCO2e로 표시
 
 export function formatEmission(tCO2e: number): string {
   if (!Number.isFinite(tCO2e)) return '-';
 
-  const abs = Math.abs(tCO2e);
-
-  if (abs < 1) {
-    return `${(abs * 1000).toFixed(1)}kgCO₂e`;
-  }
-  return `${abs.toFixed(2)} tCO₂e`;
+  return `${(tCO2e * 1000).toLocaleString('ko-KR', {
+    maximumFractionDigits: 1
+  })} kgCO₂e`;
 }
 
 export function formatEmissionShort(tCO2e: number): string {
-  if (tCO2e >= 1000) {
-    return `${(tCO2e / 1000).toFixed(1)}ktCO₂e`;
-  }
-  if (tCO2e < 1) {
-    return `${(tCO2e * 1000).toFixed(0)}kgCO₂e`;
-  }
-  return `${tCO2e.toFixed(1)}t`;
+  if (!Number.isFinite(tCO2e)) return '-';
+
+  return `${(tCO2e * 1000).toLocaleString('ko-KR', {
+    maximumFractionDigits: 0
+  })} kgCO₂e`;
 }
 
 // ─── Change Formatting ────────────────────────────────────────────────────────

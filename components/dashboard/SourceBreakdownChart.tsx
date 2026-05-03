@@ -6,6 +6,7 @@ import {
   ACTIVITY_TYPE_LABEL
 } from '@/lib/constants';
 import { Tooltip } from '@/components/ui/tooltip';
+import { formatEmission } from '@/lib/format';
 import type { ActivityType } from '@/types/domain';
 
 const ACTIVITY_TYPES: readonly ActivityType[] = [
@@ -50,7 +51,7 @@ export function SourceBreakdownChart({ data }: Props) {
                 />
               </div>
               <p className="text-xs text-muted-foreground mt-1 tabular-nums">
-                {data[type].toFixed(2)} tCO₂e
+                {formatEmission(data[type])}
               </p>
             </div>
           );
@@ -62,7 +63,7 @@ export function SourceBreakdownChart({ data }: Props) {
           <div className="flex justify-between text-xs">
             <span className="text-muted-foreground">합계</span>
             <span className="font-medium tabular-nums text-foreground">
-              {total.toFixed(2)} tCO₂e
+              {formatEmission(total)}
             </span>
           </div>
         </div>

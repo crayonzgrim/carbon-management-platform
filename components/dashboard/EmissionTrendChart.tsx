@@ -38,9 +38,9 @@ export function EmissionTrendChart({ data }: Props) {
 
   const chartData = data.map((s) => ({
     month: formatMonthShort(s.yearMonth),
-    electricity: Number(s.byType.electricity.toFixed(3)),
-    raw_material: Number(s.byType.raw_material.toFixed(3)),
-    transport: Number(s.byType.transport.toFixed(3))
+    electricity: Number((s.byType.electricity * 1000).toFixed(1)),
+    raw_material: Number((s.byType.raw_material * 1000).toFixed(1)),
+    transport: Number((s.byType.transport * 1000).toFixed(1))
   }));
 
   return (
@@ -65,8 +65,8 @@ export function EmissionTrendChart({ data }: Props) {
             tick={{ fontSize: 12, fill: CHART_COLORS.axis }}
             axisLine={false}
             tickLine={false}
-            tickFormatter={(v: number) => `${v}t`}
-            width={40}
+            tickFormatter={(v: number) => `${v}kg`}
+            width={56}
           />
           <RechartsTooltip
             cursor={{ fill: 'oklch(0.965 0.003 90 / 60%)' }}
@@ -77,7 +77,11 @@ export function EmissionTrendChart({ data }: Props) {
               boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.08)'
             }}
             formatter={(value: unknown, name: string | number | undefined) => [
-              typeof value === 'number' ? `${value.toFixed(2)} tCO₂e` : '-',
+              typeof value === 'number'
+                ? `${value.toLocaleString('ko-KR', {
+                    maximumFractionDigits: 1
+                  })} kgCO₂e`
+                : '-',
               ACTIVITY_TYPE_LABEL[(name as ActivityType) ?? ''] ??
                 String(name ?? '')
             ]}
