@@ -1,4 +1,11 @@
-import { ACTIVITY_TYPE_COLOR, ACTIVITY_TYPE_LABEL } from '@/lib/constants';
+'use client';
+
+import {
+  ACTIVITY_TYPE_COLOR,
+  ACTIVITY_TYPE_DESCRIPTION,
+  ACTIVITY_TYPE_LABEL
+} from '@/lib/constants';
+import { Tooltip } from '@/components/ui/tooltip';
 import type { ActivityType } from '@/types/domain';
 
 const ACTIVITY_TYPES: readonly ActivityType[] = [
@@ -24,9 +31,11 @@ export function SourceBreakdownChart({ data }: Props) {
           return (
             <div key={type}>
               <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="text-muted-foreground">
-                  {ACTIVITY_TYPE_LABEL[type]}
-                </span>
+                <Tooltip content={ACTIVITY_TYPE_DESCRIPTION[type]}>
+                  <span className="text-muted-foreground cursor-help underline decoration-dotted underline-offset-2">
+                    {ACTIVITY_TYPE_LABEL[type]}
+                  </span>
+                </Tooltip>
                 <span className="font-medium tabular-nums text-foreground">
                   {pct.toFixed(1)}%
                 </span>
