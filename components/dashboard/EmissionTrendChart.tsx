@@ -1,0 +1,102 @@
+'use client';
+
+import {
+  ACTIVITY_TYPE_COLOR,
+  ACTIVITY_TYPE_LABEL,
+  CHART_COLORS
+} from '@/lib/constants';
+import { formatMonthShort } from '@/lib/format';
+import type { ActivityType, MonthlyEmissionSummary } from '@/types/domain';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis
+} from 'recharts';
+
+type Props = {
+  readonly data: readonly MonthlyEmissionSummary[];
+};
+
+const STACKED_TYPES = ['electricity', 'raw_material', 'transport'] as const;
+
+export function EmissionTrendChart({ data }: Props) {
+  if (data.length === 0) {
+    return (
+      <div className="bg-card border border-border rounded-lg p-5 flex items-center justify-center h-72">
+        <p className="text-sm text-muted-foreground">데이터가 없습니다</p>
+      </div>
+    );
+  }
+
+  const chartData = data.map((s) => ({
+    month: formatMonthShort(s.yearMonth),
+    electricity: Number(s.byType.electricity.toFixed(3)),
+    raw_material: Number(s.byType.raw_material.toFixed(3)),
+    transport: Number(s.byType.transport.toFixed(3))
+  }));
+
+  return (
+    <div className="bg-card border border-border rounded-lg p-5">
+      <h2 className="text-sm font-medium text-foreground mb-4">
+        월별 배출량 추이
+      </h2>
+      <ResponsiveContainer width="100%" height={240}>
+        <BarChart data={chartData} barCategoryGap="40%">
+          <CartesianGrid
+            strokeDasharray="3 3"
+            stroke={CHART_COLORS.grid}
+            vertical={false}
+          />
+          <XAxis
+            dataKey="month"
+            tick={{ fontSize: 12, fill: CHART_COLORS.axis }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <YAxis
+            tick={{ fontSize: 12, fill: CHART_COLORS.axis }}
+            axisLine={false}
+            tickLine={false}
+            tickFormatter={(v: number) => `${v}t`}
+            width={40}
+          />
+          <Tooltip
+            cursor={{ fill: 'oklch(0.965 0.003 90 / 60%)' }}
+            contentStyle={{
+              borderRadius: '6px',
+              border: `1px solid ${CHART_COLORS.grid}`,
+              fontSize: '12px',
+              boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.08)'
+            }}
+            formatter={(value: unknown, name: string | number | undefined) => [
+              typeof value === 'number' ? `${value.toFixed(2)} tCO₂e` : '-',
+              ACTIVITY_TYPE_LABEL[(name as ActivityType) ?? ''] ??
+                String(name ?? '')
+            ]}
+          />
+          <Legend
+            iconType="circle"
+            iconSize={8}
+            formatter={(value: string) =>
+              ACTIVITY_TYPE_LABEL[value as ActivityType] ?? value
+            }
+            wrapperStyle={{ fontSize: '12px', color: CHART_COLORS.axis }}
+          />
+          {STACKED_TYPES.map((type) => (
+            <Bar
+              key={type}
+              dataKey={type}
+              stackId="stack"
+              fill={ACTIVITY_TYPE_COLOR[type]}
+            />
+          ))}
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
