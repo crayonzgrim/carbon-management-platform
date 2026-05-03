@@ -1,4 +1,5 @@
-import { getActivities, getEmissionFactors } from '@/lib/api';
+import { fetchActivities } from '@/lib/api-client/activities';
+import { getEmissionFactors } from '@/lib/api';
 import {
   aggregateByMonth,
   calcMonthOverMonthChange,
@@ -11,7 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 export function useDashboardData(companyId: string) {
   const activitiesQuery = useQuery({
     queryKey: ['activities', companyId],
-    queryFn: () => getActivities(companyId)
+    queryFn: () => fetchActivities(companyId)
   });
 
   const factorsQuery = useQuery({
