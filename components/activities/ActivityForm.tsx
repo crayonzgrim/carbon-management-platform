@@ -6,6 +6,7 @@ import { ACTIVITY_TYPE_LABEL } from '@/lib/constants';
 import type { ActivityType, ActivityUnit } from '@/types/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { z } from 'zod';
 
 const UNIT_BY_TYPE: Record<ActivityType, ActivityUnit> = {
@@ -68,7 +69,6 @@ type ActivityFormProps = {
 export function ActivityForm({ companyId }: ActivityFormProps) {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
-  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const { data: factors = [] } = useQuery({
     queryKey: ['emissionFactors'],
@@ -92,12 +92,10 @@ export function ActivityForm({ companyId }: ActivityFormProps) {
       return next;
     });
     setFieldErrors((prev: FormErrors) => ({ ...prev, [name]: undefined }));
-    setSubmitError(null);
   };
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitError(null);
 
     const result = FormSchema.safeParse(values);
     if (!result.success) {
@@ -126,9 +124,10 @@ export function ActivityForm({ companyId }: ActivityFormProps) {
       setValues(INITIAL_VALUES);
       setFieldErrors({});
     } catch (err) {
-      setSubmitError(
-        err instanceof Error ? err.message : '저장 중 오류가 발생했습니다'
-      );
+      toast.error('서버 오류', {
+        description:
+          err instanceof Error ? err.message : '저장 중 오류가 발생했습니다.'
+      });
     }
   };
 
@@ -253,15 +252,6 @@ export function ActivityForm({ companyId }: ActivityFormProps) {
             )}
           </div>
         </div>
-
-        {submitError && (
-          <p
-            aria-live="polite"
-            className="mt-3 text-xs text-destructive bg-destructive/5 border border-destructive/20 rounded-md px-3 py-2"
-          >
-            {submitError}
-          </p>
-        )}
 
         <div className="mt-4 flex justify-end">
           <button

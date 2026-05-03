@@ -15,6 +15,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 type ActivityExcelImporterProps = {
   readonly companyId: string;
@@ -31,7 +32,6 @@ export function ActivityExcelImporter({
 }: ActivityExcelImporterProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
-  const [parseError, setParseError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isParsing, setIsParsing] = useState(false);
   const importMutation = useImportActivities(companyId);
@@ -42,7 +42,6 @@ export function ActivityExcelImporter({
 
     setIsParsing(true);
     setPreview(null);
-    setParseError(null);
     setSuccessMessage(null);
     importMutation.reset();
 
@@ -54,9 +53,10 @@ export function ActivityExcelImporter({
         issues: result.issues
       });
     } catch (err) {
-      setParseError(
-        err instanceof Error ? err.message : 'Excel 파일을 읽지 못했습니다.'
-      );
+      toast.error('Excel 파일을 읽지 못했습니다.', {
+        description:
+          err instanceof Error ? err.message : '파일 형식을 확인해주세요.'
+      });
     } finally {
       setIsParsing(false);
       e.target.value = '';
@@ -72,8 +72,13 @@ export function ActivityExcelImporter({
       const created = await importMutation.mutateAsync(preview.activities);
       setSuccessMessage(`${created.length}개 활동 데이터를 가져왔습니다.`);
       setPreview(null);
-    } catch {
-      // mutation.error를 화면에서 직접 표시합니다.
+    } catch (err) {
+      toast.error('서버 오류', {
+        description:
+          err instanceof Error
+            ? err.message
+            : '활동 데이터를 가져오지 못했습니다.'
+      });
     }
   };
 
@@ -181,24 +186,6 @@ export function ActivityExcelImporter({
             </ul>
           )}
         </div>
-      )}
-
-      {parseError && (
-        <p
-          aria-live="polite"
-          className="mt-3 rounded-md border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs text-destructive"
-        >
-          {parseError}
-        </p>
-      )}
-
-      {importMutation.error && (
-        <p
-          aria-live="polite"
-          className="mt-3 rounded-md border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs text-destructive"
-        >
-          {importMutation.error.message}
-        </p>
       )}
 
       {successMessage && (

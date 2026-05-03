@@ -1,11 +1,22 @@
 'use client';
 
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogPopup,
+  AlertDialogPortal,
+  AlertDialogTitle
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useDeleteActivity } from '@/hooks/useActivities';
 import { ACTIVITY_TYPE_COLOR, ACTIVITY_TYPE_LABEL } from '@/lib/constants';
 import type { Activity } from '@/types/domain';
 import { Loader2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 type ActivityTableProps = {
   readonly activities: readonly Activity[];
@@ -13,29 +24,26 @@ type ActivityTableProps = {
 };
 
 export function ActivityTable({ activities, companyId }: ActivityTableProps) {
-  const [deleteErrors, setDeleteErrors] = useState<Record<string, string>>({});
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
+  const [activityToDelete, setActivityToDelete] = useState<Activity | null>(
+    null
+  );
 
   const deleteMutation = useDeleteActivity(companyId);
 
-  const handleDelete = async (id: string) => {
-    const confirmed = window.confirm('이 활동 데이터를 삭제할까요?');
-    if (!confirmed) return;
+  const handleDelete = async (activity: Activity) => {
+    const { id } = activity;
 
     setDeletingIds((prev) => new Set(prev).add(id));
-    setDeleteErrors((prev) => {
-      const next = { ...prev };
-      delete next[id];
-      return next;
-    });
 
     try {
       await deleteMutation.mutateAsync(id);
+      setActivityToDelete(null);
     } catch {
-      setDeleteErrors((prev) => ({
-        ...prev,
-        [id]: '서버 오류'
-      }));
+      toast.error('서버 오류', {
+        description: '활동 데이터를 삭제하지 못했습니다.'
+      });
+      setActivityToDelete(null);
     } finally {
       setDeletingIds((prev) => {
         const next = new Set(prev);
@@ -55,6 +63,9 @@ export function ActivityTable({ activities, companyId }: ActivityTableProps) {
       </div>
     );
   }
+
+  const isConfirmingDelete =
+    activityToDelete !== null && deletingIds.has(activityToDelete.id);
 
   return (
     <div className="bg-card border border-border rounded-lg overflow-hidden">
@@ -127,7 +138,7 @@ export function ActivityTable({ activities, companyId }: ActivityTableProps) {
                   <td className="px-4 py-2.5 text-center">
                     <div className="flex flex-col items-center gap-1">
                       <button
-                        onClick={() => void handleDelete(activity.id)}
+                        onClick={() => setActivityToDelete(activity)}
                         disabled={isDeleting}
                         className="cursor-pointer inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         aria-label="삭제"
@@ -142,14 +153,6 @@ export function ActivityTable({ activities, companyId }: ActivityTableProps) {
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         )}
                       </button>
-                      {deleteErrors[activity.id] && (
-                        <span
-                          aria-live="polite"
-                          className="text-destructive text-xs whitespace-nowrap"
-                        >
-                          {deleteErrors[activity.id]}
-                        </span>
-                      )}
                     </div>
                   </td>
                 </tr>
@@ -158,6 +161,75 @@ export function ActivityTable({ activities, companyId }: ActivityTableProps) {
           </tbody>
         </table>
       </div>
+
+      <AlertDialog
+        open={activityToDelete !== null}
+        onOpenChange={(open) => {
+          if (!open && !isConfirmingDelete) {
+            setActivityToDelete(null);
+          }
+        }}
+      >
+        <AlertDialogPortal>
+          <AlertDialogBackdrop />
+          <AlertDialogPopup>
+            <AlertDialogTitle>
+              활동 데이터를 삭제할까요?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              삭제한 활동 데이터는 대시보드 집계와 배출원 비중 계산에서 제외됩니다.
+            </AlertDialogDescription>
+
+            {activityToDelete && (
+              <div className="mt-4 rounded-md border border-border bg-muted/30 p-3 text-xs">
+                <dl className="grid grid-cols-[4rem_1fr] gap-x-3 gap-y-1">
+                  <dt className="text-muted-foreground">일자</dt>
+                  <dd className="text-foreground tabular-nums">
+                    {activityToDelete.activityDate}
+                  </dd>
+                  <dt className="text-muted-foreground">유형</dt>
+                  <dd className="text-foreground">
+                    {ACTIVITY_TYPE_LABEL[activityToDelete.type]}
+                  </dd>
+                  <dt className="text-muted-foreground">설명</dt>
+                  <dd className="truncate text-foreground">
+                    {activityToDelete.description}
+                  </dd>
+                  <dt className="text-muted-foreground">량</dt>
+                  <dd className="text-foreground tabular-nums">
+                    {activityToDelete.quantity.toLocaleString()}{' '}
+                    {activityToDelete.unit}
+                  </dd>
+                </dl>
+              </div>
+            )}
+
+            <div className="mt-5 flex justify-end gap-2">
+              <AlertDialogClose disabled={isConfirmingDelete}>
+                취소
+              </AlertDialogClose>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => {
+                  if (activityToDelete) {
+                    void handleDelete(activityToDelete);
+                  }
+                }}
+                disabled={isConfirmingDelete || activityToDelete === null}
+              >
+                {isConfirmingDelete && (
+                  <Loader2
+                    className="h-3.5 w-3.5 animate-spin"
+                    aria-hidden="true"
+                  />
+                )}
+                삭제
+              </Button>
+            </div>
+          </AlertDialogPopup>
+        </AlertDialogPortal>
+      </AlertDialog>
     </div>
   );
 }
