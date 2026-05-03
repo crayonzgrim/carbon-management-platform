@@ -35,6 +35,7 @@ export default function ReportsPage() {
   return (
     <div className="space-y-4 max-w-5xl">
       <ReportEditor
+        key={editingPost?.id ?? 'new-report'}
         companyId={selectedCompanyId}
         editingPost={editingPost}
         onCancelAction={handleCancel}

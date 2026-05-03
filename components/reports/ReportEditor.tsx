@@ -2,7 +2,7 @@
 
 import { useCreateReport, useUpdateReport } from '@/hooks/useReports';
 import type { Post } from '@/types/domain';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { z } from 'zod';
 
 const ReportSchema = z.object({
@@ -26,17 +26,33 @@ type ReportEditorProps = {
   readonly onSavedAction: () => void;
 };
 
+const EMPTY_VALUES: FormValues = {
+  title: '',
+  dateTime: '',
+  content: ''
+};
+
+const getInitialValues = (editingPost: Readonly<Post> | null): FormValues => {
+  if (!editingPost) {
+    return EMPTY_VALUES;
+  }
+
+  return {
+    title: editingPost.title,
+    dateTime: editingPost.dateTime,
+    content: editingPost.content
+  };
+};
+
 export function ReportEditor({
   companyId,
   editingPost,
   onCancelAction,
   onSavedAction
 }: ReportEditorProps) {
-  const [values, setValues] = useState<FormValues>({
-    title: '',
-    dateTime: '',
-    content: ''
-  });
+  const [values, setValues] = useState<FormValues>(() =>
+    getInitialValues(editingPost)
+  );
   const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -45,20 +61,6 @@ export function ReportEditor({
 
   const isEditing = editingPost !== null;
   const isSaving = createMutation.isPending || updateMutation.isPending;
-
-  useEffect(() => {
-    if (editingPost) {
-      setValues({
-        title: editingPost.title,
-        dateTime: editingPost.dateTime,
-        content: editingPost.content
-      });
-    } else {
-      setValues({ title: '', dateTime: '', content: '' });
-    }
-    setFieldErrors({});
-    setSubmitError(null);
-  }, [editingPost]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -99,6 +101,7 @@ export function ReportEditor({
           content,
           resourceUid: companyId
         });
+        setValues(EMPTY_VALUES);
       }
       onSavedAction();
     } catch (err) {
