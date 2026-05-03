@@ -9,7 +9,6 @@ import type {
 // ─── Factor Lookup ────────────────────────────────────────────────────────────
 
 // Activity.description 기반으로 배출계수 매핑
-// 가정: description이 정확히 일치해야 매핑됨 (대소문자 구분)
 export function findEmissionFactor(
   activity: Activity,
   factors: readonly EmissionFactor[]
@@ -17,6 +16,22 @@ export function findEmissionFactor(
   return factors.find(
     (f) => f.type === activity.type && f.description === activity.description
   );
+}
+
+function getEmissionFactorKey(type: ActivityType, description: string): string {
+  return `${type}::${description}`;
+}
+
+function createEmissionFactorMap(
+  factors: readonly EmissionFactor[]
+): ReadonlyMap<string, EmissionFactor> {
+  const map = new Map<string, EmissionFactor>();
+
+  for (const factor of factors) {
+    map.set(getEmissionFactorKey(factor.type, factor.description), factor);
+  }
+
+  return map;
 }
 
 // ─── Single Activity Calculation ─────────────────────────────────────────────
@@ -49,9 +64,12 @@ export function calculateActivities(
 ): CalculationResult {
   const calculated: CalculatedActivity[] = [];
   const unmatched: UnmatchedActivity[] = [];
+  const factorMap = createEmissionFactorMap(factors);
 
   for (const activity of activities) {
-    const factor = findEmissionFactor(activity, factors);
+    const factor = factorMap.get(
+      getEmissionFactorKey(activity.type, activity.description)
+    );
     if (!factor) {
       unmatched.push({
         activity,

@@ -1,12 +1,12 @@
 'use client';
 
-import { getEmissionFactors } from '@/lib/api';
+import { fetchEmissionFactors } from '@/lib/api-client/emission-factors';
 import { useQuery } from '@tanstack/react-query';
 
 export function EmissionFactorTable() {
   const { data: factors = [], isPending } = useQuery({
     queryKey: ['emissionFactors'],
-    queryFn: getEmissionFactors,
+    queryFn: fetchEmissionFactors,
     staleTime: Infinity
   });
 

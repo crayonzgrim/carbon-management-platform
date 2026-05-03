@@ -11,6 +11,7 @@ const openApiDocument = {
   servers: [{ url: '/', description: 'Local Next.js server' }],
   tags: [
     { name: 'Activities', description: 'PCF 활동 데이터 API' },
+    { name: 'Emission Factors', description: '배출계수 조회 API' },
     { name: 'Reports', description: '보고서 API' }
   ],
   paths: {
@@ -110,6 +111,31 @@ const openApiDocument = {
           '204': { description: '삭제 완료' },
           '400': { $ref: '#/components/responses/BadRequest' },
           '500': { $ref: '#/components/responses/ServerError' }
+        }
+      }
+    },
+    '/api/emission-factors': {
+      get: {
+        tags: ['Emission Factors'],
+        summary: '배출계수 목록 조회',
+        responses: {
+          '200': {
+            description: '배출계수 목록',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    emissionFactors: {
+                      type: 'array',
+                      items: { $ref: '#/components/schemas/EmissionFactor' }
+                    }
+                  },
+                  required: ['emissionFactors']
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -252,6 +278,10 @@ const openApiDocument = {
         type: 'string',
         enum: ['kWh', 'kg', 'ton-km']
       },
+      EmissionFactorUnit: {
+        type: 'string',
+        enum: ['kgCO2e/kWh', 'kgCO2e/kg', 'kgCO2e/ton-km']
+      },
       Activity: {
         type: 'object',
         properties: {
@@ -311,6 +341,27 @@ const openApiDocument = {
           }
         },
         required: ['activities']
+      },
+      EmissionFactor: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', example: 'ef1' },
+          type: { $ref: '#/components/schemas/ActivityType' },
+          description: { type: 'string', example: '한국전력' },
+          factor: { type: 'number', example: 0.456 },
+          unit: { $ref: '#/components/schemas/EmissionFactorUnit' },
+          version: { type: 'string', example: '2025.1' },
+          validFrom: { type: 'string', example: '2025-01' }
+        },
+        required: [
+          'id',
+          'type',
+          'description',
+          'factor',
+          'unit',
+          'version',
+          'validFrom'
+        ]
       },
       Post: {
         type: 'object',

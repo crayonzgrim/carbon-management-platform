@@ -1,7 +1,7 @@
 'use client';
 
 import { useCreateActivity } from '@/hooks/useActivities';
-import { getEmissionFactors } from '@/lib/api';
+import { fetchEmissionFactors } from '@/lib/api-client/emission-factors';
 import { ACTIVITY_TYPE_LABEL } from '@/lib/constants';
 import type { ActivityType, ActivityUnit } from '@/types/domain';
 import { useQuery } from '@tanstack/react-query';
@@ -72,7 +72,7 @@ export function ActivityForm({ companyId }: ActivityFormProps) {
 
   const { data: factors = [] } = useQuery({
     queryKey: ['emissionFactors'],
-    queryFn: getEmissionFactors,
+    queryFn: fetchEmissionFactors,
     staleTime: Infinity
   });
 

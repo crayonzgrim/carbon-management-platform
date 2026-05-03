@@ -1,5 +1,5 @@
 import { fetchActivities } from '@/lib/api-client/activities';
-import { getEmissionFactors } from '@/lib/api';
+import { fetchEmissionFactors } from '@/lib/api-client/emission-factors';
 import {
   aggregateByMonth,
   calcMonthOverMonthChange,
@@ -8,6 +8,7 @@ import {
   calculateActivities
 } from '@/lib/calculations';
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
 export function useDashboardData(companyId: string) {
   const activitiesQuery = useQuery({
@@ -17,7 +18,7 @@ export function useDashboardData(companyId: string) {
 
   const factorsQuery = useQuery({
     queryKey: ['emissionFactors'],
-    queryFn: getEmissionFactors,
+    queryFn: fetchEmissionFactors,
     staleTime: Infinity // 배출계수는 자주 변하지 않음
   });
 
@@ -25,30 +26,38 @@ export function useDashboardData(companyId: string) {
   const isError = activitiesQuery.isError || factorsQuery.isError;
   const error = activitiesQuery.error ?? factorsQuery.error;
 
-  if (isLoading || isError || !activitiesQuery.data || !factorsQuery.data) {
-    return { isLoading, isError, error, data: null };
-  }
+  const dashboardData = useMemo(() => {
+    if (!activitiesQuery.data || !factorsQuery.data) {
+      return null;
+    }
 
-  const { calculated, unmatched } = calculateActivities(
-    activitiesQuery.data,
-    factorsQuery.data
-  );
+    const { calculated, unmatched } = calculateActivities(
+      activitiesQuery.data,
+      factorsQuery.data
+    );
 
-  const monthlySummaries = aggregateByMonth(calculated);
-  const mom = calcMonthOverMonthChange(monthlySummaries);
-  const totalEmission = calcTotalEmission(monthlySummaries);
-  const totalByType = calcTotalByType(monthlySummaries);
+    const monthlySummaries = aggregateByMonth(calculated);
+    const mom = calcMonthOverMonthChange(monthlySummaries);
+    const totalEmission = calcTotalEmission(monthlySummaries);
+    const totalByType = calcTotalByType(monthlySummaries);
 
-  return {
-    isLoading: false,
-    isError: false,
-    error: null,
-    data: {
+    return {
       monthlySummaries,
       mom,
       totalEmission,
       totalByType,
       unmatched
-    }
+    };
+  }, [activitiesQuery.data, factorsQuery.data]);
+
+  if (isLoading || isError || !dashboardData) {
+    return { isLoading, isError, error, data: null };
+  }
+
+  return {
+    isLoading: false,
+    isError: false,
+    error: null,
+    data: dashboardData
   };
 }
