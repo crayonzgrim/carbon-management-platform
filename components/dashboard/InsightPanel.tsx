@@ -1,9 +1,9 @@
-import { AlertTriangle, Lightbulb } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import type { MoMChange, UnmatchedActivity } from '@/lib/calculations';
 import { ACTIVITY_TYPE_LABEL } from '@/lib/constants';
 import { formatEmissionShort, formatPct, formatYearMonth } from '@/lib/format';
-import type { MoMChange, UnmatchedActivity } from '@/lib/calculations';
+import { cn } from '@/lib/utils';
 import type { ActivityType, MonthlyEmissionSummary } from '@/types/domain';
+import { AlertTriangle, Lightbulb } from 'lucide-react';
 
 const ACTIVITY_TYPES: readonly ActivityType[] = [
   'electricity',
@@ -50,14 +50,15 @@ export function InsightPanel({
       <ul className="space-y-1.5 text-sm text-muted-foreground">
         {total > 0 && (
           <li>
-            <span className="font-medium text-foreground">
-              {ACTIVITY_TYPE_LABEL[topType]}
-            </span>
-            이 전체 배출량의{' '}
+            전체 배출량의{' '}
             <span className="font-medium text-foreground">
               {topPct.toFixed(1)}%
             </span>
-            를 차지하는 주요 배출원입니다.
+            를 차지하는 주요 배출원은{' '}
+            <span className="font-medium text-foreground">
+              {ACTIVITY_TYPE_LABEL[topType]}
+            </span>{' '}
+            입니다.
           </li>
         )}
 
