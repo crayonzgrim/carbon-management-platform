@@ -3,9 +3,15 @@
 import { useState } from 'react';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
+import { usePathname } from 'next/navigation';
 
 export function AppShell({ children }: { readonly children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
+  const pathname = usePathname();
+
+  if (pathname === '/api-docs') {
+    return <>{children}</>;
+  }
 
   return (
     <div className="flex h-screen overflow-hidden">

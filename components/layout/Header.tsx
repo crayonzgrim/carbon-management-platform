@@ -5,7 +5,8 @@ import { usePathname } from 'next/navigation';
 const PAGE_TITLES: Record<string, string> = {
   '/': '개요',
   '/activities': '활동 데이터',
-  '/reports': '보고서'
+  '/reports': '보고서',
+  '/api-docs': 'API 문서'
 };
 
 export function Header() {

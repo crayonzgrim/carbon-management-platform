@@ -3,6 +3,7 @@
 import { cn } from '@/lib/utils';
 import {
   Activity,
+  BookOpen,
   ChevronLeft,
   FileText,
   LayoutDashboard,
@@ -19,7 +20,8 @@ type SidebarProps = {
 const NAV_ITEMS = [
   { href: '/', label: '대시보드', icon: LayoutDashboard },
   { href: '/activities', label: '활동 데이터', icon: Activity },
-  { href: '/reports', label: '보고서', icon: FileText }
+  { href: '/reports', label: '보고서', icon: FileText },
+  { href: '/api-docs', label: 'API 문서', icon: BookOpen }
 ] as const;
 
 export function Sidebar({ collapsed, onToggleAction }: SidebarProps) {
@@ -46,7 +48,7 @@ export function Sidebar({ collapsed, onToggleAction }: SidebarProps) {
             collapsed && 'hidden'
           )}
         >
-          CarbonScope
+          Carbon Management Platform
         </span>
         <button
           onClick={onToggleAction}

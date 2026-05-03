@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
+import 'swagger-ui-react/swagger-ui.css';
 import { AppShell } from '@/components/layout/AppShell';
 import { Providers } from '@/components/layout/Providers';
 
