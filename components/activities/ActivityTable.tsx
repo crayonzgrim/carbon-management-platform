@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import { ACTIVITY_TYPE_COLOR, ACTIVITY_TYPE_LABEL } from '@/lib/constants';
-import { useDeleteActivity } from '@/hooks/useActivities';
 import { EmptyState } from '@/components/ui/empty-state';
+import { useDeleteActivity } from '@/hooks/useActivities';
+import { ACTIVITY_TYPE_COLOR, ACTIVITY_TYPE_LABEL } from '@/lib/constants';
 import type { Activity } from '@/types/domain';
+import { useState } from 'react';
 
 type ActivityTableProps = {
   readonly activities: readonly Activity[];
@@ -17,7 +17,7 @@ export function ActivityTable({ activities, companyId }: ActivityTableProps) {
 
   const deleteMutation = useDeleteActivity(companyId);
 
-  async function handleDelete(id: string) {
+  const handleDelete = async (id: string) => {
     setDeletingIds((prev) => new Set(prev).add(id));
     setDeleteErrors((prev) => {
       const next = { ...prev };
@@ -39,7 +39,7 @@ export function ActivityTable({ activities, companyId }: ActivityTableProps) {
         return next;
       });
     }
-  }
+  };
 
   if (activities.length === 0) {
     return (

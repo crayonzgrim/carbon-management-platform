@@ -76,9 +76,9 @@ export function ActivityForm({ companyId }: ActivityFormProps) {
 
   const descriptionOptions = factors.filter((f) => f.type === values.type);
 
-  function handleChange(
+  const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) {
+  ) => {
     const { name, value } = e.target;
     setValues((prev: FormValues) => {
       const next: FormValues = { ...prev, [name]: value } as FormValues;
@@ -89,9 +89,9 @@ export function ActivityForm({ companyId }: ActivityFormProps) {
     });
     setFieldErrors((prev: FormErrors) => ({ ...prev, [name]: undefined }));
     setSubmitError(null);
-  }
+  };
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitError(null);
 
@@ -135,7 +135,7 @@ export function ActivityForm({ companyId }: ActivityFormProps) {
         err instanceof Error ? err.message : '저장 중 오류가 발생했습니다'
       );
     }
-  }
+  };
 
   const isSaving = createMutation.isPending;
 
