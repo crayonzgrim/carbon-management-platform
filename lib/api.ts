@@ -58,6 +58,28 @@ export async function createActivity(
   return newActivity;
 }
 
+export async function createActivities(
+  inputs: readonly Omit<Activity, 'id' | 'yearMonth'>[]
+): Promise<Activity[]> {
+  await delay(700);
+  maybeThrowError();
+
+  const newActivities = inputs.map((input) => {
+    if (!input.activityDate) {
+      throw new Error('activityDate는 필수입니다.');
+    }
+
+    return {
+      ...input,
+      id: nextId('a'),
+      yearMonth: input.activityDate.slice(0, 7)
+    };
+  });
+
+  activities = [...activities, ...newActivities];
+  return newActivities;
+}
+
 export async function updateActivity(
   id: string,
   input: Partial<Omit<Activity, 'id'>>
