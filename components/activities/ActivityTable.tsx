@@ -19,6 +19,9 @@ export function ActivityTable({ activities, companyId }: ActivityTableProps) {
   const deleteMutation = useDeleteActivity(companyId);
 
   const handleDelete = async (id: string) => {
+    const confirmed = window.confirm('이 활동 데이터를 삭제할까요?');
+    if (!confirmed) return;
+
     setDeletingIds((prev) => new Set(prev).add(id));
     setDeleteErrors((prev) => {
       const next = { ...prev };
@@ -126,18 +129,24 @@ export function ActivityTable({ activities, companyId }: ActivityTableProps) {
                       <button
                         onClick={() => void handleDelete(activity.id)}
                         disabled={isDeleting}
-                        className="cursor-pointer inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                        className="cursor-pointer inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         aria-label="삭제"
                         title="삭제"
                       >
                         {isDeleting ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <Loader2
+                            className="h-3.5 w-3.5 animate-spin"
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         )}
                       </button>
                       {deleteErrors[activity.id] && (
-                        <span className="text-destructive text-xs whitespace-nowrap">
+                        <span
+                          aria-live="polite"
+                          className="text-destructive text-xs whitespace-nowrap"
+                        >
                           {deleteErrors[activity.id]}
                         </span>
                       )}

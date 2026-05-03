@@ -4,8 +4,8 @@ import { Button } from '@/components/ui/button';
 import { useImportActivities } from '@/hooks/useActivities';
 import {
   parseActivityExcelFile,
-  type ActivityImportIssue,
-  type ActivityImportInput
+  type ActivityImportInput,
+  type ActivityImportIssue
 } from '@/lib/excel-import';
 import {
   AlertTriangle,
@@ -86,15 +86,15 @@ export function ActivityExcelImporter({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex gap-3">
           <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-primary">
-            <FileSpreadsheet className="h-4 w-4" />
+            <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
             <h2 className="text-sm font-medium text-foreground">
               Excel 활동 데이터 가져오기
             </h2>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              제공된 원본 Excel 파일을 그대로 선택하면 일자, 활동 유형,
-              설명, 량, 단위 컬럼을 자동으로 읽습니다.
+              제공된 원본 Excel 파일을 그대로 선택하면 일자, 활동 유형, 설명,
+              량, 단위 컬럼을 자동으로 읽습니다.
             </p>
           </div>
         </div>
@@ -114,11 +114,11 @@ export function ActivityExcelImporter({
             onClick={() => inputRef.current?.click()}
           >
             {isParsing ? (
-              <Loader2 className="animate-spin" />
+              <Loader2 className="animate-spin" aria-hidden="true" />
             ) : (
-              <FileSpreadsheet />
+              <FileSpreadsheet aria-hidden="true" />
             )}
-            파일 선택
+            파일 업로드
           </Button>
           <Button
             type="button"
@@ -126,11 +126,11 @@ export function ActivityExcelImporter({
             onClick={() => void handleImport()}
           >
             {importMutation.isPending ? (
-              <Loader2 className="animate-spin" />
+              <Loader2 className="animate-spin" aria-hidden="true" />
             ) : (
-              <CheckCircle2 />
+              <CheckCircle2 aria-hidden="true" />
             )}
-            가져오기
+            테이블에 추가
           </Button>
         </div>
       </div>
@@ -146,7 +146,7 @@ export function ActivityExcelImporter({
             </span>
             {preview.issues.length > 0 && (
               <span className="inline-flex items-center gap-1 text-destructive">
-                <AlertTriangle className="h-3.5 w-3.5" />
+                <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                 확인 필요 {preview.issues.length}건
               </span>
             )}
@@ -154,11 +154,11 @@ export function ActivityExcelImporter({
 
           {preview.activities.length > 0 && (
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <Metric label="컬럼" value="일자, 활동 유형, 설명, 량, 단위" />
               <Metric
-                label="컬럼"
-                value="일자, 활동 유형, 설명, 량, 단위"
+                label="시작일"
+                value={preview.activities[0].activityDate}
               />
-              <Metric label="시작일" value={preview.activities[0].activityDate} />
               <Metric
                 label="종료일"
                 value={
@@ -184,19 +184,28 @@ export function ActivityExcelImporter({
       )}
 
       {parseError && (
-        <p className="mt-3 rounded-md border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+        <p
+          aria-live="polite"
+          className="mt-3 rounded-md border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs text-destructive"
+        >
           {parseError}
         </p>
       )}
 
       {importMutation.error && (
-        <p className="mt-3 rounded-md border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+        <p
+          aria-live="polite"
+          className="mt-3 rounded-md border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs text-destructive"
+        >
           {importMutation.error.message}
         </p>
       )}
 
       {successMessage && (
-        <p className="mt-3 rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-primary">
+        <p
+          aria-live="polite"
+          className="mt-3 rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-primary"
+        >
           {successMessage}
         </p>
       )}
@@ -216,7 +225,10 @@ function Metric({
       <p className="text-[11px] text-muted-foreground">{label}</p>
       <p className="mt-1 truncate text-xs font-medium text-foreground">
         {label === '컬럼' && (
-          <CalendarRange className="mr-1 inline h-3 w-3 text-muted-foreground" />
+          <CalendarRange
+            className="mr-1 inline h-3 w-3 text-muted-foreground"
+            aria-hidden="true"
+          />
         )}
         {value}
       </p>

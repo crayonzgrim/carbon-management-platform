@@ -51,6 +51,16 @@ const INITIAL_VALUES: FormValues = {
   quantity: ''
 };
 
+const FIELD_ID = {
+  activityDate: 'activity-date',
+  type: 'activity-type',
+  description: 'activity-description',
+  quantity: 'activity-quantity'
+} as const;
+
+const FIELD_CLASS_NAME =
+  'w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50';
+
 type ActivityFormProps = {
   readonly companyId: string;
 };
@@ -134,15 +144,20 @@ export function ActivityForm({ companyId }: ActivityFormProps) {
         <div className="grid grid-cols-2 gap-x-4 gap-y-3">
           {/* 활동 일자 */}
           <div>
-            <label className="block text-xs text-muted-foreground mb-1">
+            <label
+              htmlFor={FIELD_ID.activityDate}
+              className="block text-xs text-muted-foreground mb-1"
+            >
               활동 일자
             </label>
             <input
+              id={FIELD_ID.activityDate}
               type="date"
               name="activityDate"
+              autoComplete="off"
               value={values.activityDate}
               onChange={handleChange}
-              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className={FIELD_CLASS_NAME}
             />
             {fieldErrors.activityDate && (
               <p className="mt-1 text-xs text-destructive">
@@ -153,14 +168,19 @@ export function ActivityForm({ companyId }: ActivityFormProps) {
 
           {/* 활동 유형 */}
           <div>
-            <label className="block text-xs text-muted-foreground mb-1">
+            <label
+              htmlFor={FIELD_ID.type}
+              className="block text-xs text-muted-foreground mb-1"
+            >
               활동 유형
             </label>
             <select
+              id={FIELD_ID.type}
               name="type"
+              autoComplete="off"
               value={values.type}
               onChange={handleChange}
-              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className={FIELD_CLASS_NAME}
             >
               {ACTIVITY_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -172,14 +192,19 @@ export function ActivityForm({ companyId }: ActivityFormProps) {
 
           {/* 배출 항목 */}
           <div>
-            <label className="block text-xs text-muted-foreground mb-1">
+            <label
+              htmlFor={FIELD_ID.description}
+              className="block text-xs text-muted-foreground mb-1"
+            >
               배출 항목
             </label>
             <select
+              id={FIELD_ID.description}
               name="description"
+              autoComplete="off"
               value={values.description}
               onChange={handleChange}
-              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className={FIELD_CLASS_NAME}
             >
               <option value="">선택해주세요</option>
               {descriptionOptions.map((f) => (
@@ -197,19 +222,25 @@ export function ActivityForm({ companyId }: ActivityFormProps) {
 
           {/* 수량 */}
           <div>
-            <label className="block text-xs text-muted-foreground mb-1">
+            <label
+              htmlFor={FIELD_ID.quantity}
+              className="block text-xs text-muted-foreground mb-1"
+            >
               수량
             </label>
             <div className="flex gap-2">
               <input
+                id={FIELD_ID.quantity}
                 type="number"
                 name="quantity"
+                autoComplete="off"
+                inputMode="decimal"
                 value={values.quantity}
                 onChange={handleChange}
-                placeholder="0"
+                placeholder="0…"
                 min="0"
                 step="any"
-                className="flex-1 rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
+                className={`${FIELD_CLASS_NAME} flex-1 placeholder:text-muted-foreground/50`}
               />
               <span className="flex items-center px-3 rounded-md border border-border bg-muted text-xs text-muted-foreground whitespace-nowrap">
                 {UNIT_BY_TYPE[values.type]}
@@ -224,7 +255,10 @@ export function ActivityForm({ companyId }: ActivityFormProps) {
         </div>
 
         {submitError && (
-          <p className="mt-3 text-xs text-destructive bg-destructive/5 border border-destructive/20 rounded-md px-3 py-2">
+          <p
+            aria-live="polite"
+            className="mt-3 text-xs text-destructive bg-destructive/5 border border-destructive/20 rounded-md px-3 py-2"
+          >
             {submitError}
           </p>
         )}
@@ -233,9 +267,9 @@ export function ActivityForm({ companyId }: ActivityFormProps) {
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-md bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="rounded-md bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            {isSaving ? '저장 중...' : '추가'}
+            {isSaving ? '저장 중…' : '추가'}
           </button>
         </div>
       </form>

@@ -24,6 +24,9 @@ export function ReportList({
   const deleteMutation = useDeleteReport(companyId);
 
   const handleDelete = async (id: string) => {
+    const confirmed = window.confirm('이 보고서를 삭제할까요?');
+    if (!confirmed) return;
+
     setDeletingIds((prev) => new Set(prev).add(id));
     setDeleteErrors((prev) => {
       const next = { ...prev };
@@ -92,22 +95,22 @@ export function ReportList({
                 <button
                   onClick={() => onEditAction(post)}
                   disabled={isDeleting}
-                  className="text-xs text-muted-foreground hover:text-foreground disabled:opacity-40 transition-colors"
+                  className="text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-40 transition-colors"
                 >
                   수정
                 </button>
                 <button
                   onClick={() => void handleDelete(post.id)}
                   disabled={isDeleting}
-                  className="text-xs text-muted-foreground hover:text-destructive disabled:opacity-40 transition-colors"
+                  className="text-xs text-muted-foreground hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-40 transition-colors"
                 >
-                  {isDeleting ? '···' : '삭제'}
+                  {isDeleting ? '삭제 중…' : '삭제'}
                 </button>
               </div>
             </div>
 
             {deleteErrors[post.id] && (
-              <p className="mt-2 text-xs text-destructive">
+              <p aria-live="polite" className="mt-2 text-xs text-destructive">
                 {deleteErrors[post.id]}
               </p>
             )}

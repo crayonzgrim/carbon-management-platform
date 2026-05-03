@@ -32,6 +32,15 @@ const EMPTY_VALUES: FormValues = {
   content: ''
 };
 
+const FIELD_ID = {
+  title: 'report-title',
+  dateTime: 'report-date-time',
+  content: 'report-content'
+} as const;
+
+const FIELD_CLASS_NAME =
+  'w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50';
+
 const getInitialValues = (editingPost: Readonly<Post> | null): FormValues => {
   if (!editingPost) {
     return EMPTY_VALUES;
@@ -122,15 +131,20 @@ export function ReportEditor({
           <div className="grid grid-cols-3 gap-4">
             {/* 제목 */}
             <div className="col-span-2">
-              <label className="block text-xs text-muted-foreground mb-1">
+              <label
+                htmlFor={FIELD_ID.title}
+                className="block text-xs text-muted-foreground mb-1"
+              >
                 제목
               </label>
               <input
+                id={FIELD_ID.title}
                 name="title"
+                autoComplete="off"
                 value={values.title}
                 onChange={handleChange}
-                placeholder="Sustainability Report Q1"
-                className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
+                placeholder="Sustainability Report Q1…"
+                className={FIELD_CLASS_NAME}
               />
               {fieldErrors.title && (
                 <p className="mt-1 text-xs text-destructive">
@@ -141,16 +155,22 @@ export function ReportEditor({
 
             {/* 날짜 */}
             <div>
-              <label className="block text-xs text-muted-foreground mb-1">
+              <label
+                htmlFor={FIELD_ID.dateTime}
+                className="block text-xs text-muted-foreground mb-1"
+              >
                 보고 기간
               </label>
               <input
+                id={FIELD_ID.dateTime}
                 name="dateTime"
+                autoComplete="off"
+                inputMode="numeric"
                 value={values.dateTime}
                 onChange={handleChange}
-                placeholder="2024-03"
+                placeholder="2024-03…"
                 maxLength={7}
-                className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
+                className={FIELD_CLASS_NAME}
               />
               {fieldErrors.dateTime && (
                 <p className="mt-1 text-xs text-destructive">
@@ -162,16 +182,21 @@ export function ReportEditor({
 
           {/* 내용 */}
           <div>
-            <label className="block text-xs text-muted-foreground mb-1">
+            <label
+              htmlFor={FIELD_ID.content}
+              className="block text-xs text-muted-foreground mb-1"
+            >
               내용
             </label>
             <textarea
+              id={FIELD_ID.content}
               name="content"
+              autoComplete="off"
               value={values.content}
               onChange={handleChange}
-              placeholder="보고서 내용을 입력해주세요"
+              placeholder="보고서 내용을 입력해주세요…"
               rows={4}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary resize-none"
+              className={`${FIELD_CLASS_NAME} resize-none py-2`}
             />
             {fieldErrors.content && (
               <p className="mt-1 text-xs text-destructive">
@@ -182,7 +207,10 @@ export function ReportEditor({
         </div>
 
         {submitError && (
-          <p className="mt-3 text-xs text-destructive bg-destructive/5 border border-destructive/20 rounded-md px-3 py-2">
+          <p
+            aria-live="polite"
+            className="mt-3 text-xs text-destructive bg-destructive/5 border border-destructive/20 rounded-md px-3 py-2"
+          >
             {submitError}
           </p>
         )}
@@ -192,7 +220,7 @@ export function ReportEditor({
             <button
               type="button"
               onClick={onCancelAction}
-              className="rounded-md border border-border px-4 py-1.5 text-xs text-muted-foreground hover:bg-muted transition-colors"
+              className="rounded-md border border-border px-4 py-1.5 text-xs text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 transition-colors"
             >
               취소
             </button>
@@ -200,9 +228,9 @@ export function ReportEditor({
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-md bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="rounded-md bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            {isSaving ? '저장 중...' : isEditing ? '수정' : '등록'}
+            {isSaving ? '저장 중…' : isEditing ? '수정' : '등록'}
           </button>
         </div>
       </form>
