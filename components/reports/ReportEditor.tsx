@@ -3,6 +3,7 @@
 import { useCreateReport, useUpdateReport } from '@/hooks/useReports';
 import type { Post } from '@/types/domain';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { z } from 'zod';
 
 const ReportSchema = z.object({
@@ -41,6 +42,16 @@ const FIELD_ID = {
 const FIELD_CLASS_NAME =
   'w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50';
 
+const formatReportPeriod = (value: string): string => {
+  const digits = value.replace(/\D/g, '').slice(0, 6);
+
+  if (digits.length <= 4) {
+    return digits;
+  }
+
+  return `${digits.slice(0, 4)}-${digits.slice(4)}`;
+};
+
 const getInitialValues = (editingPost: Readonly<Post> | null): FormValues => {
   if (!editingPost) {
     return EMPTY_VALUES;
@@ -63,7 +74,6 @@ export function ReportEditor({
     getInitialValues(editingPost)
   );
   const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
-  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const createMutation = useCreateReport(companyId);
   const updateMutation = useUpdateReport(companyId);
@@ -75,14 +85,14 @@ export function ReportEditor({
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
-    setValues((prev: FormValues) => ({ ...prev, [name]: value }));
+    const nextValue = name === 'dateTime' ? formatReportPeriod(value) : value;
+
+    setValues((prev: FormValues) => ({ ...prev, [name]: nextValue }));
     setFieldErrors((prev: FormErrors) => ({ ...prev, [name]: undefined }));
-    setSubmitError(null);
   };
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitError(null);
 
     const result = ReportSchema.safeParse(values);
     if (!result.success) {
@@ -114,9 +124,10 @@ export function ReportEditor({
       }
       onSavedAction();
     } catch (err) {
-      setSubmitError(
-        err instanceof Error ? err.message : '저장 중 오류가 발생했습니다'
-      );
+      toast.error('서버 오류', {
+        description:
+          err instanceof Error ? err.message : '보고서를 저장하지 못했습니다.'
+      });
     }
   };
 
@@ -166,9 +177,10 @@ export function ReportEditor({
                 name="dateTime"
                 autoComplete="off"
                 inputMode="numeric"
+                pattern="[0-9]*"
                 value={values.dateTime}
                 onChange={handleChange}
-                placeholder="2024-03…"
+                placeholder="숫자만 입력하세요 (yyyy-MM)"
                 maxLength={7}
                 className={FIELD_CLASS_NAME}
               />
@@ -205,15 +217,6 @@ export function ReportEditor({
             )}
           </div>
         </div>
-
-        {submitError && (
-          <p
-            aria-live="polite"
-            className="mt-3 text-xs text-destructive bg-destructive/5 border border-destructive/20 rounded-md px-3 py-2"
-          >
-            {submitError}
-          </p>
-        )}
 
         <div className="mt-4 flex justify-end gap-2">
           {isEditing && (
