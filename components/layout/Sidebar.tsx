@@ -48,7 +48,7 @@ export function Sidebar({ collapsed, onToggleAction }: SidebarProps) {
             collapsed && 'hidden'
           )}
         >
-          Carbon Management Platform
+          Carbon Management
         </span>
         <button
           onClick={onToggleAction}
