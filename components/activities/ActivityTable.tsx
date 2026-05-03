@@ -28,10 +28,10 @@ export function ActivityTable({ activities, companyId }: ActivityTableProps) {
 
     try {
       await deleteMutation.mutateAsync(id);
-    } catch (err) {
+    } catch {
       setDeleteErrors((prev) => ({
         ...prev,
-        [id]: err instanceof Error ? err.message : '삭제 중 오류가 발생했습니다'
+        [id]: '서버 오류'
       }));
     } finally {
       setDeletingIds((prev) => {
@@ -58,36 +58,32 @@ export function ActivityTable({ activities, companyId }: ActivityTableProps) {
       <div className="overflow-x-auto">
         <table className="w-full table-fixed text-xs">
           <colgroup>
-            <col className="w-[16%]" />
-            <col className="w-[13%]" />
-            <col className="w-[16%]" />
-            <col className="w-[13%]" />
-            <col className="w-[22%]" />
-            <col className="w-[14%]" />
-            <col className="w-[6%]" />
+            <col className="w-1/6" />
+            <col className="w-1/6" />
+            <col className="w-1/6" />
+            <col className="w-1/6" />
+            <col className="w-1/6" />
+            <col className="w-1/6" />
           </colgroup>
           <thead>
             <tr className="border-b border-border bg-muted/40">
               <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">
-                일자
+                일자(원본)
               </th>
               <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">
-                유형
+                활동 유형
               </th>
               <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">
-                제품명
-              </th>
-              <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">
-                제품코드
-              </th>
-              <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">
-                배출 항목
+                설명
               </th>
               <th className="px-4 py-2.5 text-left font-medium text-muted-foreground whitespace-nowrap">
-                수량
+                량
+              </th>
+              <th className="px-4 py-2.5 text-left font-medium text-muted-foreground whitespace-nowrap">
+                단위
               </th>
               <th
-                className="px-4 py-2.5 text-right font-medium text-muted-foreground w-14"
+                className="px-4 py-2.5 text-center font-medium text-muted-foreground"
                 aria-label="작업"
               />
             </tr>
@@ -116,23 +112,17 @@ export function ActivityTable({ activities, companyId }: ActivityTableProps) {
                       </span>
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-foreground truncate">
-                    {activity.productName}
-                  </td>
-                  <td className="px-4 py-2.5 text-muted-foreground truncate">
-                    {activity.productCode}
-                  </td>
                   <td className="px-4 py-2.5 text-muted-foreground truncate">
                     {activity.description}
                   </td>
                   <td className="px-4 py-2.5 text-left tabular-nums text-foreground whitespace-nowrap">
-                    <span>{activity.quantity.toLocaleString()}</span>{' '}
-                    <span className="text-muted-foreground whitespace-nowrap">
-                      {activity.unit}
-                    </span>
+                    {activity.quantity.toLocaleString()}
                   </td>
-                  <td className="px-4 py-2.5 text-right">
-                    <div className="flex flex-col items-end gap-1">
+                  <td className="px-4 py-2.5 text-muted-foreground whitespace-nowrap">
+                    {activity.unit}
+                  </td>
+                  <td className="px-4 py-2.5 text-center">
+                    <div className="flex flex-col items-center gap-1">
                       <button
                         onClick={() => void handleDelete(activity.id)}
                         disabled={isDeleting}

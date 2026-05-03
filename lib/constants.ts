@@ -1,7 +1,7 @@
 import type { ActivityType } from '@/types/domain';
 
 export const ACTIVITY_TYPE_LABEL: Record<ActivityType, string> = {
-  electricity: '전력',
+  electricity: '전기',
   raw_material: '원소재',
   transport: '운송'
 };

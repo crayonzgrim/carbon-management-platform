@@ -30,8 +30,6 @@ export type ActivityUnit = 'kWh' | 'kg' | 'ton-km';
 export type Activity = {
   id: string;
   companyId: string;
-  productCode: string;
-  productName: string;
   activityDate: string; // "yyyy-MM-dd"
   yearMonth: string; // activityDate에서 파생 "yyyy-MM"
   type: ActivityType;

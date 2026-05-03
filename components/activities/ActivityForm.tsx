@@ -21,8 +21,6 @@ const ACTIVITY_TYPES: readonly ActivityType[] = [
 ];
 
 const FormSchema = z.object({
-  productCode: z.string().min(1, '제품 코드를 입력해주세요'),
-  productName: z.string().min(1, '제품명을 입력해주세요'),
   activityDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, '날짜 형식은 yyyy-MM-dd입니다'),
@@ -38,8 +36,6 @@ const FormSchema = z.object({
 });
 
 type FormValues = {
-  productCode: string;
-  productName: string;
   activityDate: string;
   type: ActivityType;
   description: string;
@@ -49,8 +45,6 @@ type FormValues = {
 type FormErrors = Partial<Record<keyof FormValues, string>>;
 
 const INITIAL_VALUES: FormValues = {
-  productCode: '',
-  productName: '',
   activityDate: '',
   type: 'electricity',
   description: '',
@@ -106,22 +100,13 @@ export function ActivityForm({ companyId }: ActivityFormProps) {
       return;
     }
 
-    const {
-      productCode,
-      productName,
-      activityDate,
-      type,
-      description,
-      quantity
-    } = result.data;
+    const { activityDate, type, description, quantity } = result.data;
 
     const activityType = type as ActivityType;
 
     try {
       await createMutation.mutateAsync({
         companyId,
-        productCode,
-        productName,
         activityDate,
         type: activityType,
         description,
@@ -147,44 +132,6 @@ export function ActivityForm({ companyId }: ActivityFormProps) {
 
       <form onSubmit={handleSubmit} noValidate>
         <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-          {/* 제품 코드 */}
-          <div>
-            <label className="block text-xs text-muted-foreground mb-1">
-              제품 코드
-            </label>
-            <input
-              name="productCode"
-              value={values.productCode}
-              onChange={handleChange}
-              placeholder="CT-045"
-              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
-            />
-            {fieldErrors.productCode && (
-              <p className="mt-1 text-xs text-destructive">
-                {fieldErrors.productCode}
-              </p>
-            )}
-          </div>
-
-          {/* 제품명 */}
-          <div>
-            <label className="block text-xs text-muted-foreground mb-1">
-              제품명
-            </label>
-            <input
-              name="productName"
-              value={values.productName}
-              onChange={handleChange}
-              placeholder="컴퓨터 화면"
-              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
-            />
-            {fieldErrors.productName && (
-              <p className="mt-1 text-xs text-destructive">
-                {fieldErrors.productName}
-              </p>
-            )}
-          </div>
-
           {/* 활동 일자 */}
           <div>
             <label className="block text-xs text-muted-foreground mb-1">
