@@ -1,18 +1,23 @@
-import { createPost, deletePost, getPosts, updatePost } from '@/lib/api';
+import {
+  createReportRequest,
+  deleteReportRequest,
+  fetchReports,
+  updateReportRequest
+} from '@/lib/api-client/reports';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Post } from '@/types/domain';
 
 export function useReports(companyId: string) {
   return useQuery({
     queryKey: ['posts', companyId],
-    queryFn: () => getPosts(companyId)
+    queryFn: () => fetchReports(companyId)
   });
 }
 
 export function useCreateReport(companyId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: Omit<Post, 'id'>) => createPost(input),
+    mutationFn: (input: Omit<Post, 'id'>) => createReportRequest(input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['posts', companyId] });
     }
@@ -28,7 +33,7 @@ export function useUpdateReport(companyId: string) {
     }: {
       id: string;
       input: Partial<Omit<Post, 'id'>>;
-    }) => updatePost(id, input),
+    }) => updateReportRequest(id, input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['posts', companyId] });
     }
@@ -38,7 +43,7 @@ export function useUpdateReport(companyId: string) {
 export function useDeleteReport(companyId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => deletePost(id),
+    mutationFn: (id: string) => deleteReportRequest(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['posts', companyId] });
     }
