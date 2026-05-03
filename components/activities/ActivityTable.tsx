@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { useDeleteActivity } from '@/hooks/useActivities';
 import { ACTIVITY_TYPE_COLOR, ACTIVITY_TYPE_LABEL } from '@/lib/constants';
 import type { Activity } from '@/types/domain';
+import { Loader2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 type ActivityTableProps = {
@@ -55,7 +56,16 @@ export function ActivityTable({ activities, companyId }: ActivityTableProps) {
   return (
     <div className="bg-card border border-border rounded-lg overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full text-xs">
+        <table className="w-full table-fixed text-xs">
+          <colgroup>
+            <col className="w-[16%]" />
+            <col className="w-[13%]" />
+            <col className="w-[16%]" />
+            <col className="w-[13%]" />
+            <col className="w-[22%]" />
+            <col className="w-[14%]" />
+            <col className="w-[6%]" />
+          </colgroup>
           <thead>
             <tr className="border-b border-border bg-muted/40">
               <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">
@@ -73,10 +83,13 @@ export function ActivityTable({ activities, companyId }: ActivityTableProps) {
               <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">
                 배출 항목
               </th>
-              <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">
+              <th className="px-4 py-2.5 text-left font-medium text-muted-foreground whitespace-nowrap">
                 수량
               </th>
-              <th className="px-4 py-2.5 text-left font-medium text-muted-foreground w-8" />
+              <th
+                className="px-4 py-2.5 text-right font-medium text-muted-foreground w-14"
+                aria-label="작업"
+              />
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -103,30 +116,35 @@ export function ActivityTable({ activities, companyId }: ActivityTableProps) {
                       </span>
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-foreground">
+                  <td className="px-4 py-2.5 text-foreground truncate">
                     {activity.productName}
                   </td>
-                  <td className="px-4 py-2.5 text-muted-foreground">
+                  <td className="px-4 py-2.5 text-muted-foreground truncate">
                     {activity.productCode}
                   </td>
-                  <td className="px-4 py-2.5 text-muted-foreground">
+                  <td className="px-4 py-2.5 text-muted-foreground truncate">
                     {activity.description}
                   </td>
-                  <td className="px-4 py-2.5 text-right tabular-nums text-foreground">
-                    {activity.quantity.toLocaleString()}{' '}
-                    <span className="text-muted-foreground">
+                  <td className="px-4 py-2.5 text-left tabular-nums text-foreground whitespace-nowrap">
+                    <span>{activity.quantity.toLocaleString()}</span>{' '}
+                    <span className="text-muted-foreground whitespace-nowrap">
                       {activity.unit}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5">
+                  <td className="px-4 py-2.5 text-right">
                     <div className="flex flex-col items-end gap-1">
                       <button
                         onClick={() => void handleDelete(activity.id)}
                         disabled={isDeleting}
-                        className="text-muted-foreground hover:text-destructive disabled:opacity-40 transition-colors"
+                        className="cursor-pointer inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         aria-label="삭제"
+                        title="삭제"
                       >
-                        {isDeleting ? '···' : '삭제'}
+                        {isDeleting ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5" />
+                        )}
                       </button>
                       {deleteErrors[activity.id] && (
                         <span className="text-destructive text-xs whitespace-nowrap">
