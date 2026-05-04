@@ -7,7 +7,7 @@ import {
   ACTIVITY_TYPE_LABEL,
   CHART_COLORS
 } from '@/lib/constants';
-import { formatMonthShort } from '@/lib/format';
+import { formatMonthShort, formatYearMonth } from '@/lib/format';
 import type { ActivityType, MonthlyEmissionSummary } from '@/types/domain';
 import {
   Bar,
@@ -37,11 +37,30 @@ export function EmissionTrendChart({ data }: Props) {
   }
 
   const chartData = data.map((s) => ({
-    month: formatMonthShort(s.yearMonth),
+    yearMonth: s.yearMonth,
     electricity: Number((s.byType.electricity * 1000).toFixed(1)),
     raw_material: Number((s.byType.raw_material * 1000).toFixed(1)),
     transport: Number((s.byType.transport * 1000).toFixed(1))
   }));
+  const monthCounts = data.reduce<Record<string, number>>((acc, s) => {
+    const month = s.yearMonth.slice(5, 7);
+    acc[month] = (acc[month] ?? 0) + 1;
+    return acc;
+  }, {});
+  const formatAxisMonth = (yearMonth: string, index: number): string => {
+    const month = yearMonth.slice(5, 7);
+    const previousYear = data[index - 1]?.yearMonth.slice(0, 4);
+    const currentYear = yearMonth.slice(0, 4);
+    const shouldShowYear = index === 0 || previousYear !== currentYear;
+
+    if (monthCounts[month] > 1) {
+      return yearMonth;
+    }
+
+    return shouldShowYear
+      ? `${currentYear}.${Number(month)}`
+      : formatMonthShort(yearMonth);
+  };
 
   return (
     <div className="bg-card border border-border rounded-lg p-5">
@@ -56,10 +75,13 @@ export function EmissionTrendChart({ data }: Props) {
             vertical={false}
           />
           <XAxis
-            dataKey="month"
+            dataKey="yearMonth"
             tick={{ fontSize: 12, fill: CHART_COLORS.axis }}
             axisLine={false}
             tickLine={false}
+            tickFormatter={(value: string, index: number) =>
+              formatAxisMonth(value, index)
+            }
           />
           <YAxis
             tick={{ fontSize: 12, fill: CHART_COLORS.axis }}
@@ -85,6 +107,10 @@ export function EmissionTrendChart({ data }: Props) {
               ACTIVITY_TYPE_LABEL[(name as ActivityType) ?? ''] ??
                 String(name ?? '')
             ]}
+            labelFormatter={(label) => {
+              const yearMonth = String(label ?? '');
+              return formatYearMonth(yearMonth);
+            }}
           />
           {STACKED_TYPES.map((type) => (
             <Bar
